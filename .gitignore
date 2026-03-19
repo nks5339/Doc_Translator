@@ -7,3 +7,11 @@ __pycache__/
 dist/
 build/
 fonts/*.ttf
+.claude/
+.claude_cache/
+.claude_config/
+.claude_logs/
+.claude_sessions/
+.claude_temp/
+.claude_tokens/
+.claude
