@@ -13,7 +13,8 @@
       "Bash(taskkill //F //IM python.exe)",
       "Bash(python -c \"import main; print\\(''''main.py imports OK''''\\)\")",
       "Bash(python -c \"import api; print\\(''''api.py imports OK''''\\)\")",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(taskkill //f //im python.exe)"
     ]
   }
 }

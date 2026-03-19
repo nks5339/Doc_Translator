@@ -231,6 +231,15 @@ def _should_translate(text: str) -> bool:
     # Date patterns
     if _DATE_RE.match(stripped):
         return False
+    # Ordinal numbers: 1st, 2nd, 3rd, 16th — keep as-is
+    if re.match(r'^\d+(?:st|nd|rd|th)$', stripped, re.IGNORECASE):
+        return False
+    # Standalone ordinal suffixes (from superscript spans in PDFs): "th", "st", etc.
+    if re.match(r'^(?:st|nd|rd|th)$', stripped, re.IGNORECASE):
+        return False
+    # Standalone month names — keep in English for government documents
+    if re.match(r'^(?:January|February|March|April|May|June|July|August|September|October|November|December)$', stripped, re.IGNORECASE):
+        return False
     # Time
     if _TIME_RE.match(stripped):
         return False
@@ -265,27 +274,81 @@ _ABBREV_RULES = [
     (re.compile(r'\bRoll\s*No\.', re.IGNORECASE),     'Roll Number'),
     (re.compile(r'\bBill\s*No\.', re.IGNORECASE),     'Bill Number'),
     (re.compile(r'\bVoucher\s*No\.', re.IGNORECASE),  'Voucher Number'),
-    (re.compile(r'\bPvt\.?\s*Ltd\.?', re.IGNORECASE), 'Private Limited'),
+    (re.compile(r'\bFile\s*No\.', re.IGNORECASE),     'File Number'),
+    (re.compile(r'\bTender\s*No\.', re.IGNORECASE),   'Tender Number'),
+    (re.compile(r'\bContract\s*No\.', re.IGNORECASE), 'Contract Number'),
+    (re.compile(r'\bWork\s*Order\s*No\.', re.IGNORECASE), 'Work Order Number'),
+    # ---- Compound: Government titles & designations ----
+    (re.compile(r'\bPvt\.?\s*Ltd\.?', re.IGNORECASE),  'Private Limited'),
+    (re.compile(r'\bAddl\.?\s*', re.IGNORECASE),        'Additional '),
+    (re.compile(r'\bAsst\.?\s+', re.IGNORECASE),        'Assistant '),
+    (re.compile(r'\bDy\.?\s+', re.IGNORECASE),          'Deputy '),
+    (re.compile(r'\bJt\.?\s+', re.IGNORECASE),          'Joint '),
+    (re.compile(r'\bSupdt\.(?=\s|$)', re.IGNORECASE),   'Superintendent'),
+    (re.compile(r'\bEngr\.(?=\s|$)', re.IGNORECASE),    'Engineer'),
+    (re.compile(r'\bDist\.(?=\s|$)', re.IGNORECASE),    'District'),
+    (re.compile(r'\bDiv\.(?=\s|$)', re.IGNORECASE),     'Division'),
+    (re.compile(r'\bMunpl\.(?=\s|$)', re.IGNORECASE),   'Municipal'),
+    (re.compile(r'\bCorpn\.(?=\s|$)', re.IGNORECASE),   'Corporation'),
+    (re.compile(r'\bComm\.(?=\s|$)', re.IGNORECASE),    'Commissioner'),
+    (re.compile(r'\bSecy\.(?=\s|$)', re.IGNORECASE),    'Secretary'),
+    (re.compile(r'\bPrinc\.(?=\s|$)', re.IGNORECASE),   'Principal'),
     # ---- Standalone "No." or "No" (full segment = Number) ----
-    (re.compile(r'^No\.?$', re.IGNORECASE),            'Number'),
+    (re.compile(r'^No\.?$', re.IGNORECASE),             'Number'),
     # ---- "No." inside larger text ----
-    (re.compile(r'\bNo\.(?=\s|$)'),                    'Number'),
-    # ---- Single-word abbreviations ----
-    (re.compile(r'\bQty\.(?=\s|$)', re.IGNORECASE),    'Quantity'),
-    (re.compile(r'\bAmt\.(?=\s|$)', re.IGNORECASE),    'Amount'),
-    (re.compile(r'\bTel\.(?=\s|$)', re.IGNORECASE),    'Telephone'),
-    (re.compile(r'\bDept\.(?=\s|$)', re.IGNORECASE),   'Department'),
-    (re.compile(r'\bGovt\.(?=\s|$)', re.IGNORECASE),   'Government'),
-    (re.compile(r'\bEst\.(?=\s|$)', re.IGNORECASE),    'Established'),
-    (re.compile(r'\bVol\.(?=\s|$)', re.IGNORECASE),    'Volume'),
-    (re.compile(r'\bFig\.(?=\s|$)', re.IGNORECASE),    'Figure'),
-    (re.compile(r'\bApprox\.(?=\s|$)', re.IGNORECASE), 'Approximately'),
-    (re.compile(r'\bMax\.(?=\s|$)', re.IGNORECASE),    'Maximum'),
-    (re.compile(r'\bMin\.(?=\s|$)', re.IGNORECASE),    'Minimum'),
-    (re.compile(r'\bAvg\.(?=\s|$)', re.IGNORECASE),    'Average'),
-    (re.compile(r'\bOrg\.(?=\s|$)', re.IGNORECASE),    'Organisation'),
-    (re.compile(r'\bAddr\.(?=\s|$)', re.IGNORECASE),   'Address'),
-    (re.compile(r'\bDesig\.(?=\s|$)', re.IGNORECASE),  'Designation'),
+    (re.compile(r'\bNo\.(?=\s|$)'),                     'Number'),
+    # ---- Single-word abbreviations — general ----
+    (re.compile(r'\bQty\.(?=\s|$)', re.IGNORECASE),     'Quantity'),
+    (re.compile(r'\bAmt\.(?=\s|$)', re.IGNORECASE),     'Amount'),
+    (re.compile(r'\bTel\.(?=\s|$)', re.IGNORECASE),     'Telephone'),
+    (re.compile(r'\bDept\.(?=\s|$)', re.IGNORECASE),    'Department'),
+    (re.compile(r'\bGovt\.(?=\s|$)', re.IGNORECASE),    'Government'),
+    (re.compile(r'\bEst\.(?=\s|$)', re.IGNORECASE),     'Established'),
+    (re.compile(r'\bVol\.(?=\s|$)', re.IGNORECASE),     'Volume'),
+    (re.compile(r'\bFig\.(?=\s|$)', re.IGNORECASE),     'Figure'),
+    (re.compile(r'\bApprox\.(?=\s|$)', re.IGNORECASE),  'Approximately'),
+    (re.compile(r'\bMax\.(?=\s|$)', re.IGNORECASE),     'Maximum'),
+    (re.compile(r'\bMin\.(?=\s|$)', re.IGNORECASE),     'Minimum'),
+    (re.compile(r'\bAvg\.(?=\s|$)', re.IGNORECASE),     'Average'),
+    (re.compile(r'\bOrg\.(?=\s|$)', re.IGNORECASE),     'Organisation'),
+    (re.compile(r'\bAddr\.(?=\s|$)', re.IGNORECASE),    'Address'),
+    (re.compile(r'\bDesig\.(?=\s|$)', re.IGNORECASE),   'Designation'),
+    # ---- Government / RFP / work-order abbreviations ----
+    (re.compile(r'\bSch\.(?=\s|$)', re.IGNORECASE),     'Schedule'),
+    (re.compile(r'\bSpec\.(?=\s|$)', re.IGNORECASE),    'Specification'),
+    (re.compile(r'\bEstd\.(?=\s|$)', re.IGNORECASE),    'Estimated'),
+    (re.compile(r'\bRecd\.(?=\s|$)', re.IGNORECASE),    'Received'),
+    (re.compile(r'\bAppd\.(?=\s|$)', re.IGNORECASE),    'Approved'),
+    (re.compile(r'\bSanc\.(?=\s|$)', re.IGNORECASE),    'Sanctioned'),
+    (re.compile(r'\bProc\.(?=\s|$)', re.IGNORECASE),    'Procurement'),
+    (re.compile(r'\bReqd\.(?=\s|$)', re.IGNORECASE),    'Required'),
+    (re.compile(r'\bInfra\.(?=\s|$)', re.IGNORECASE),   'Infrastructure'),
+    (re.compile(r'\bMaint\.(?=\s|$)', re.IGNORECASE),   'Maintenance'),
+    (re.compile(r'\bConstr\.(?=\s|$)', re.IGNORECASE),  'Construction'),
+    (re.compile(r'\bExec\.(?=\s|$)', re.IGNORECASE),    'Executive'),
+    (re.compile(r'\bTech\.(?=\s|$)', re.IGNORECASE),    'Technical'),
+    (re.compile(r'\bFin\.(?=\s|$)', re.IGNORECASE),     'Financial'),
+    (re.compile(r'\bAdmin\.(?=\s|$)', re.IGNORECASE),   'Administrative'),
+    (re.compile(r'\bCorr\.(?=\s|$)', re.IGNORECASE),    'Correspondence'),
+    (re.compile(r'\bEncl\.(?=\s|$)', re.IGNORECASE),    'Enclosure'),
+    (re.compile(r'\bCirc\.(?=\s|$)', re.IGNORECASE),    'Circular'),
+    (re.compile(r'\bNotif\.(?=\s|$)', re.IGNORECASE),   'Notification'),
+    (re.compile(r'\bAmdt\.(?=\s|$)', re.IGNORECASE),    'Amendment'),
+    (re.compile(r'\bCorrig\.(?=\s|$)', re.IGNORECASE),  'Corrigendum'),
+    (re.compile(r'\bAddm\.(?=\s|$)', re.IGNORECASE),    'Addendum'),
+    (re.compile(r'\bPrelim\.(?=\s|$)', re.IGNORECASE),  'Preliminary'),
+    (re.compile(r'\bProvisn\.(?=\s|$)', re.IGNORECASE), 'Provisional'),
+    (re.compile(r'\bRevn\.(?=\s|$)', re.IGNORECASE),    'Revision'),
+    # ---- Financial abbreviations ----
+    (re.compile(r'\bCr\.(?=\s|$)', re.IGNORECASE),      'Crore'),
+    (re.compile(r'\bLacs\.?(?=\s|$)', re.IGNORECASE),   'Lakhs'),
+    (re.compile(r'\bLakhs\.?(?=\s|$)', re.IGNORECASE),  'Lakhs'),
+    (re.compile(r'\bp\.a\.(?=\s|$)', re.IGNORECASE),    'per annum'),
+    (re.compile(r'\bw\.e\.f\.(?=\s|$)', re.IGNORECASE), 'with effect from'),
+    (re.compile(r'\bvide\b', re.IGNORECASE),             'as per'),
+    (re.compile(r'\bw\.r\.t\.(?=\s|$)', re.IGNORECASE), 'with respect to'),
+    (re.compile(r'\bi\.e\.(?=\s|$)', re.IGNORECASE),    'that is'),
+    (re.compile(r'\be\.g\.(?=\s|$)', re.IGNORECASE),    'for example'),
 ]
 
 
@@ -298,6 +361,123 @@ def _expand_abbreviations(text: str) -> str:
     result = text
     for pattern, replacement in _ABBREV_RULES:
         result = pattern.sub(replacement, result)
+    return result.strip()
+
+
+# ---------------------------------------------------------------------------
+# Do-Not-Translate (DNT) terms — acronyms/abbreviations that STAY in English
+# ---------------------------------------------------------------------------
+# These are domain-specific acronyms commonly found in government RFPs,
+# work orders, and official letters. They should NOT be translated to Hindi
+# because they are universally understood in their English abbreviated form.
+_DNT_TERMS = {
+    # Government / regulatory bodies
+    "CPWD", "PWD", "NHAI", "MoRTH", "MoHUA", "DRDO", "ISRO", "BIS", "IRC",
+    "MORTH", "RDSO", "AAI", "NHPC", "NTPC", "ONGC", "SAIL", "HAL", "BEL",
+    "BSNL", "MTNL", "RITES", "NBCC", "NPCC", "WAPCOS", "EIL", "MECON",
+    # Procurement / tender terms
+    "RFP", "RFQ", "NIT", "EOI", "LoA", "LoI", "EMD", "BG", "PBG", "SD",
+    "BoQ", "BOQ", "SOR", "DSR", "GFR", "DPR", "EPC", "PMC", "PMU",
+    "ICB", "NCB", "ITB", "ITT", "LCS", "QCBS", "CQS",
+    "WO", "PO", "AO", "DO", "MOU", "MoU", "SLA", "TOR", "ToR",
+    # Tax / financial
+    "GST", "IGST", "CGST", "SGST", "TDS", "TCS", "PAN", "GSTIN", "ITR",
+    "CIN", "DUNS", "MSME", "NSIC", "UDYAM",
+    # Standards / quality
+    "ISO", "QA", "QC", "QMS", "EMS", "OHSAS", "NABL", "FSSAI",
+    # Engineering / technical
+    "IPC", "IRC", "IS", "AS", "BS", "ASTM", "ACI", "AASHTO", "FIDIC",
+    "RCC", "PSC", "PCC", "WMM", "DBM", "BC", "SDBC", "GSB", "WBM",
+    "FRL", "MFL", "HFL", "MWL", "TWL", "SWL", "GL", "RL", "TBM",
+    "BOD", "COD", "MLD", "KLD", "STP", "WTP", "ETP", "SCADA",
+    "AC", "DC", "HT", "LT", "MVA", "KVA", "KW", "MW", "HP",
+    "HVAC", "MEP", "CCTV", "PA", "UPS", "DG", "AMC", "CMC",
+    # IT
+    "IT", "ICT", "ERP", "SAP", "GIS", "GPS", "DGPS", "CAD", "BIM",
+    # Units (keep as-is)
+    "km", "Km", "KM", "m", "mm", "cm", "sqm", "cum", "RMT", "Rmt",
+    "MT", "kg", "Kg", "KG", "nos", "Nos", "NOS", "LS", "ltr", "Ltr",
+    # Misc common
+    "OEM", "JV", "SPV", "PPP", "BOT", "BOOT", "DBOT", "DBFOT",
+    "ID", "PIN", "ATM", "RTI", "PIL", "FIR", "IPC", "CrPC", "CPC",
+    "Ltd", "LLP", "Inc", "Co", "Corp",
+    "CV", "CEO", "MD", "GM", "AGM", "DGM", "SE", "EE", "AE", "AEE", "JE",
+    "SDO", "XEN",
+    "NA", "NIL", "TBD", "TBA", "FAQ",
+    "PDF", "DOCX", "XLSX",
+}
+
+# Pre-compile a regex pattern matching any DNT term as a whole word
+# Sort by length descending so longer matches take priority (e.g. "IGST" before "GST")
+_DNT_SORTED = sorted(_DNT_TERMS, key=len, reverse=True)
+_DNT_PATTERN = re.compile(
+    r'\b(' + '|'.join(re.escape(t) for t in _DNT_SORTED) + r')\b'
+)
+_DNT_MARKER_RE = re.compile(r'◊([^◊]+)◊')
+
+# ---------------------------------------------------------------------------
+# Inline protection — ordinals, month names, and date expressions
+# These stay in English even when embedded in larger translatable text.
+# Pattern priority: most specific (longest) first; re.sub consumes matches
+# left-to-right so earlier alternatives win at any given position.
+# ---------------------------------------------------------------------------
+_MONTH_FULL = r'(?:January|February|March|April|May|June|July|August|September|October|November|December)'
+_MONTH_SAFE = r'(?:January|February|March|April|June|July|August|September|October|November|December)'  # excludes "May" (ambiguous verb)
+
+_INLINE_PROTECT_RE = re.compile(
+    r'\b('
+    # Full date: "16th April 2024", "1 April 2024"
+    + r'\d{1,2}(?:st|nd|rd|th)?\s+' + _MONTH_FULL + r'[\s,]*\d{2,4}'
+    + r'|'
+    # Full date reverse: "April 16, 2024"
+    + _MONTH_FULL + r'[\s,]+\d{1,2}(?:st|nd|rd|th)?[\s,]*\d{2,4}'
+    + r'|'
+    # Ordinal + month: "16th April"
+    + r'\d{1,2}(?:st|nd|rd|th)\s+' + _MONTH_FULL
+    + r'|'
+    # Month + year: "April 2024"
+    + _MONTH_FULL + r'[\s,]+\d{4}'
+    + r'|'
+    # Ordinal numbers: "16th", "1st", "22nd"
+    + r'\d+(?:st|nd|rd|th)'
+    + r'|'
+    # Standalone month names (excludes "May" to avoid verb conflict)
+    + _MONTH_SAFE
+    + r')\b',
+    re.IGNORECASE,
+)
+
+
+def _protect_terms(text: str) -> str:
+    """Wrap DNT terms, dates, ordinals, and month names with ◊ markers.
+
+    Two-pass approach:
+    1. Protect dates/ordinals/months (longest match first via alternation)
+    2. Protect DNT acronyms (skip terms already inside ◊ markers)
+    """
+    # Pass 1: dates, ordinals, month names
+    result = _INLINE_PROTECT_RE.sub(lambda m: f'◊{m.group(0)}◊', text)
+    # Pass 2: DNT acronyms — skip if already inside a ◊...◊ block
+    def _dnt_wrap(m):
+        prefix = result[:m.start()]
+        if prefix.count('◊') % 2 == 1:
+            return m.group(0)  # inside a marker, skip
+        return f'◊{m.group(1)}◊'
+    result = _DNT_PATTERN.sub(_dnt_wrap, result)
+    return result
+
+
+def _restore_terms(text: str) -> str:
+    """Strip ◊ markers from translated text, restoring original English terms.
+
+    Also handles common Bhashini behaviours:
+    - Markers might get spaces inserted: ◊ EMD ◊ → EMD
+    - Markers might be partially translated: strip leftover ◊
+    """
+    # First: restore properly marked terms
+    result = _DNT_MARKER_RE.sub(lambda m: m.group(1).strip(), text)
+    # Clean any orphaned ◊ characters
+    result = result.replace('◊', '')
     return result.strip()
 
 
@@ -389,8 +569,17 @@ def llm_refine_translations(originals: List[str], translations: List[str], conte
             batch_orig = originals[batch_start:batch_end]
             batch_trans = translations[batch_start:batch_end]
 
-            # Short, focused prompt for speed
-            prompt = f"Refine these Hindi translations. Keep technical terms/proper nouns in English. Output ONLY refined Hindi, one per line, same order. No numbering.\n\n"
+            # Government/RFP-aware refinement prompt
+            prompt = (
+                "You are refining Hindi translations of government RFPs, work orders, and official letters.\n"
+                "Rules:\n"
+                "1. Keep all abbreviations and acronyms in English (e.g. GST, NIT, EMD, BoQ, IPC, ISO, BIS, CPWD, PWD, RFP, EPC, DPR).\n"
+                "2. Keep all proper nouns, organisation names, and brand names in English.\n"
+                "3. Keep numbers, dates, reference numbers, and codes exactly as they are.\n"
+                "4. The Hindi must read naturally and make sense to a Hindi-speaking government official — do NOT translate word-by-word.\n"
+                "5. Preserve any units of measurement in English (km, sqm, MT, nos, etc.).\n"
+                "6. Output ONLY refined Hindi, one per line, same order as input. No numbering, no explanations.\n\n"
+            )
             for orig, trans in zip(batch_orig, batch_trans):
                 prompt += f"{orig} ||| {trans}\n"
 
@@ -584,6 +773,8 @@ def parse_xlsx(filepath: str) -> Tuple[Any, List[Dict[str, Any]]]:
                             "coordinate": cell.coordinate, "row": cell.row, "col": cell.column,
                             "font_size": cell.font.size if cell.font else None,
                             "bold": cell.font.bold if cell.font else None,
+                            "horizontal_alignment": cell.alignment.horizontal if cell.alignment else None,
+                            "vertical_alignment": cell.alignment.vertical if cell.alignment else None,
                         })
         return wb, segments
     except Exception as exc:
@@ -598,11 +789,22 @@ def reconstruct_xlsx(wb, segments, translations, output_path):
         cell = ws[seg["coordinate"]]
         hindi = translations[i]
         cell.value = hindi
-        # Enable text wrapping so Hindi text doesn't overflow
+        # Preserve original alignment (horizontal, vertical) and add text wrapping
+        # so the translated cell looks identical to the original layout
+        h_align = seg.get("horizontal_alignment")
+        v_align = seg.get("vertical_alignment")
         if cell.alignment:
-            cell.alignment = cell.alignment.copy(wrap_text=True)
+            cell.alignment = cell.alignment.copy(
+                wrap_text=True,
+                horizontal=h_align or cell.alignment.horizontal,
+                vertical=v_align or cell.alignment.vertical,
+            )
         else:
-            cell.alignment = XlAlignment(wrap_text=True)
+            cell.alignment = XlAlignment(
+                wrap_text=True,
+                horizontal=h_align or "general",
+                vertical=v_align or "bottom",
+            )
         # Set Devanagari font but keep original size to preserve layout
         if cell.font:
             cell.font = cell.font.copy(name="Nirmala UI")
@@ -629,11 +831,30 @@ def parse_pdf(filepath: str) -> Tuple[fitz.Document, List[Dict[str, Any]]]:
                         for s_idx, span in enumerate(line.get("spans", [])):
                             text = span.get("text", "").strip()
                             if text:
+                                # Detect alignment from span position relative to page
+                                page_width = page.rect.width
+                                sb = span["bbox"]  # (x0, y0, x1, y1)
+                                span_center = (sb[0] + sb[2]) / 2
+                                span_width = sb[2] - sb[0]
+                                left_margin = sb[0]
+                                right_margin = page_width - sb[2]
+                                # Heuristic: centered if both margins are similar
+                                if page_width > 0 and span_width < page_width * 0.8:
+                                    margin_ratio = min(left_margin, right_margin) / max(left_margin, right_margin) if max(left_margin, right_margin) > 10 else 0
+                                    if margin_ratio > 0.7 and left_margin > 30:
+                                        text_align = "center"
+                                    elif right_margin < 20 and left_margin > 50:
+                                        text_align = "right"
+                                    else:
+                                        text_align = "left"
+                                else:
+                                    text_align = "left"
                                 segments.append({
                                     "type": "pdf_span", "text": text, "page": page_num,
                                     "block": b_idx, "line": l_idx, "span": s_idx,
                                     "bbox": span["bbox"], "font_size": span.get("size", 12),
                                     "font_name": span.get("font", ""), "color": span.get("color", 0),
+                                    "alignment": text_align,
                                 })
                                 page_segs += 1
                 elif block["type"] == 1 and ocr_available:
@@ -697,13 +918,40 @@ def reconstruct_pdf(original_path, segments, translations, output_path):
                 bbox = seg.get("bbox")
                 if not bbox:
                     continue
-                # Expand rect slightly for padding
-                rect = fitz.Rect(bbox[0]-1, bbox[1]-1, bbox[2]+1, bbox[3]+1)
+
+                # Skip unchanged segments — preserves original font/rendering
+                # for dates, numbers, codes
+                if hindi_text == seg["text"]:
+                    continue
+
+                # For empty translations (stripped ordinal suffixes like "th"),
+                # white-box only to hide the original text, but don't insert new text
+                if not hindi_text.strip():
+                    blank_rect = fitz.Rect(bbox[0]-1, bbox[1]-1, bbox[2]+1, bbox[3]+1)
+                    shape = out_page.new_shape()
+                    shape.draw_rect(blank_rect)
+                    shape.finish(color=(1,1,1), fill=(1,1,1))
+                    shape.commit()
+                    continue
+
                 orig_size = seg.get("font_size", 12)
-                orig_len, new_len = len(seg["text"]), len(hindi_text)
+                pad = max(2, orig_size * 0.15)
+                orig_len = len(seg["text"])
+                new_len = len(hindi_text)
+
+                # Rect stays within original bbox — never expand horizontally
+                # to avoid covering adjacent spans (dates, numbers, etc.)
+                rect = fitz.Rect(
+                    bbox[0] - pad,
+                    bbox[1] - pad,
+                    bbox[2] + pad,
+                    bbox[3] + pad + orig_size * 0.2,  # extra bottom for Devanagari
+                )
+
+                # Scale font to fit within original width
                 font_size = orig_size
                 if new_len > orig_len * 1.2 and orig_len > 0:
-                    font_size = max(orig_size * (orig_len / new_len), 6)
+                    font_size = max(orig_size * max(orig_len / new_len, 0.6), 6)
 
                 # White-box original text
                 shape = out_page.new_shape()
@@ -713,24 +961,43 @@ def reconstruct_pdf(original_path, segments, translations, output_path):
 
                 # Insert Hindi text
                 try:
+                    # Determine text alignment from parsed segment
+                    seg_align = seg.get("alignment", "left")
+                    if seg_align == "center":
+                        fitz_align = fitz.TEXT_ALIGN_CENTER
+                    elif seg_align == "right":
+                        fitz_align = fitz.TEXT_ALIGN_RIGHT
+                    else:
+                        fitz_align = fitz.TEXT_ALIGN_LEFT
+
                     if font_path:
                         rc = out_page.insert_textbox(
                             rect, hindi_text, fontsize=font_size,
                             fontname="hindi", fontfile=font_path,
-                            align=fitz.TEXT_ALIGN_LEFT,
+                            align=fitz_align,
                         )
-                        # If text didn't fit (rc < 0), try smaller font
+                        # If text didn't fit, try progressively smaller font
+                        # Do NOT expand white box — that covers adjacent content
                         if rc < 0:
-                            smaller = max(font_size * 0.7, 5)
-                            out_page.insert_textbox(
-                                rect, hindi_text, fontsize=smaller,
-                                fontname="hindi", fontfile=font_path,
-                                align=fitz.TEXT_ALIGN_LEFT,
-                            )
+                            for scale in [0.8, 0.65, 0.5]:
+                                smaller = max(font_size * scale, 5)
+                                # Use slightly taller rect for wrapping
+                                tall_rect = fitz.Rect(
+                                    rect.x0, rect.y0,
+                                    rect.x1,
+                                    rect.y1 + orig_size * 0.5,
+                                )
+                                rc2 = out_page.insert_textbox(
+                                    tall_rect, hindi_text, fontsize=smaller,
+                                    fontname="hindi", fontfile=font_path,
+                                    align=fitz_align,
+                                )
+                                if rc2 >= 0:
+                                    break
                     else:
                         out_page.insert_textbox(
                             rect, hindi_text, fontsize=font_size,
-                            fontname="helv", align=fitz.TEXT_ALIGN_LEFT,
+                            fontname="helv", align=fitz_align,
                         )
                 except Exception as exc:
                     logger.debug("  textbox insert failed for segment: %s", exc)
@@ -936,6 +1203,10 @@ class TranslationJob:
         # e.g. "Sr. No." → "Serial Number" → "क्रमांक" (not "श्री नहीं")
         translatable_texts = [_expand_abbreviations(t) for t in translatable_texts]
 
+        # Protect do-not-translate terms (acronyms like GST, NIT, EMD) with ◊ markers
+        # so Bhashini doesn't garble them; markers are stripped post-translation
+        translatable_texts = [_protect_terms(t) for t in translatable_texts]
+
         # Start with originals — non-translatable segments stay untouched
         all_translations = list(texts)
 
@@ -966,9 +1237,10 @@ class TranslationJob:
                 translated = list(batch)
 
             # Map translated texts back to their original positions
+            # Restore any ◊-protected English terms that Bhashini may have mangled
             for j, trans_text in enumerate(translated):
                 orig_idx = trans_indices[batch_start + j]
-                all_translations[orig_idx] = trans_text
+                all_translations[orig_idx] = _restore_terms(trans_text)
 
             translated_so_far += len(batch)
             self.progress = 0.35 + 0.35 * (translated_so_far / len(translatable_texts))
@@ -976,6 +1248,36 @@ class TranslationJob:
         bhashini_time = time.time() - t0
         logger.info("JOB [%s]   Bhashini total: %.1fs for %d translatable segments (of %d total)",
                      self.session_id, bhashini_time, len(translatable_texts), total)
+
+        # Post-process translations for government document quality
+        _ord_suffix_only = re.compile(r'^(?:st|nd|rd|th)$', re.IGNORECASE)
+        _ord_in_text = re.compile(r'(\d+)(?:st|nd|rd|th)\b', re.IGNORECASE)
+        _hindi_ord_suffix = re.compile(r'(\d+)(?:वां|वीं|वाँ|वें|वी|वा)\b')
+
+        # Hindi month names → English (Bhashini often ignores ◊ markers)
+        _hindi_months = [
+            ('जनवरी', 'January'), ('फ़रवरी', 'February'), ('फरवरी', 'February'),
+            ('मार्च', 'March'), ('अप्रैल', 'April'), ('मई', 'May'),
+            ('जून', 'June'), ('जुलाई', 'July'), ('अगस्त', 'August'),
+            ('सितंबर', 'September'), ('सितम्बर', 'September'),
+            ('अक्टूबर', 'October'), ('अक्तूबर', 'October'),
+            ('नवंबर', 'November'), ('नवम्बर', 'November'),
+            ('दिसंबर', 'December'), ('दिसम्बर', 'December'),
+        ]
+
+        for i, t in enumerate(all_translations):
+            if _ord_suffix_only.match(t.strip()):
+                all_translations[i] = ''  # Remove standalone ordinal suffixes
+                continue
+            result = t
+            # Strip English ordinal suffixes: "16th" → "16"
+            result = _ord_in_text.sub(r'\1', result)
+            # Strip Hindi ordinal suffixes: "16वीं" → "16"
+            result = _hindi_ord_suffix.sub(r'\1', result)
+            # Replace Hindi month names back to English
+            for hindi, english in _hindi_months:
+                result = result.replace(hindi, english)
+            all_translations[i] = result
 
         self.translations = all_translations
         self.progress = 0.7

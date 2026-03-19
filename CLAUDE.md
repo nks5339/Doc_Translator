@@ -51,6 +51,46 @@ Bhashini API credentials: `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_INFE
 2. **Translate** — Batch translate via Bhashini API (chunks of 50 with retry), then refine with LLM in sub-batches of 20 to preserve technical terms. Per-batch error isolation (one batch failure doesn't fail the whole job).
 3. **Reconstruct** — Re-inject translated text at original positions. Sets Devanagari-compatible fonts (Nirmala UI for DOCX/XLSX, NotoSansDevanagari for PDF). Auto-scales font size when Hindi text is longer than original.
 
+## Abbreviation Handling System
+
+The translator has a two-layer abbreviation system to handle government/RFP document terminology:
+
+### Abbreviation Expansion (`_ABBREV_RULES`)
+80+ regex rules that expand abbreviated terms before sending to Bhashini, so the NMT engine translates full words correctly. Examples:
+- `Sr. No.` → `Serial Number` → `क्रमांक` (not `श्री नहीं`)
+- `Govt.` → `Government`, `Dept.` → `Department`
+- Government titles: `Addl.` → `Additional`, `Dy.` → `Deputy`, `Jt.` → `Joint`
+- Financial: `Cr.` → `Crore`, `p.a.` → `per annum`, `w.e.f.` → `with effect from`
+- RFP-specific: `Sch.` → `Schedule`, `Spec.` → `Specification`, `Sanc.` → `Sanctioned`
+
+### Do-Not-Translate (DNT) Terms (`_DNT_TERMS`)
+150+ acronyms that must remain in English. These are wrapped in `◊` markers before Bhashini translation and restored after:
+- Government bodies: CPWD, PWD, NHAI, DRDO, ISRO
+- Procurement: RFP, NIT, EMD, BoQ, EPC, DPR, LoA
+- Tax/Finance: GST, IGST, CGST, TDS, PAN, GSTIN, MSME
+- Standards: ISO, BIS, IRC, FIDIC, ASTM
+- Engineering: RCC, PSC, STP, WTP, HVAC, MEP
+- Units: km, sqm, MT, nos, LS, cum
+
+The `_protect_terms()` / `_restore_terms()` functions handle the ◊-marker lifecycle.
+
+## Alignment & Layout Preservation
+
+The translator preserves document layout as a mirror image:
+
+- **DOCX**: Paragraph alignment (left/center/right/justify) and table structure (borders, column widths, merged cells, row heights) are automatically preserved because reconstruction only modifies `run.text` and font properties, never paragraph-level XML.
+- **XLSX**: Cell horizontal and vertical alignment is captured during parsing and restored during reconstruction. Text wrapping is enabled for Hindi without overriding existing alignment.
+- **PDF**: Text alignment is detected via span position heuristics (comparing left/right margins) and stored per segment. Reconstruction uses the detected alignment (`fitz.TEXT_ALIGN_LEFT/CENTER/RIGHT`) instead of always left-aligning.
+
+## LLM Refinement Context
+
+The LLM refinement prompt is optimised for government/RFP documents. It instructs the LLM to:
+- Keep acronyms/abbreviations in English (GST, NIT, EMD, etc.)
+- Keep proper nouns and organisation names in English
+- Preserve numbers, dates, reference numbers exactly
+- Produce natural Hindi readable by government officials
+- Preserve measurement units in English (km, sqm, MT)
+
 ## API Endpoints
 
 - `POST /upload` — Upload document (validates type + size), returns `session_id`
