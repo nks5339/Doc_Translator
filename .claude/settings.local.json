@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/pip install:*)",
+      "Bash(.venv/Scripts/python -c \"from main import TranslationJob, create_session; print\\('main.py imports OK'\\)\" 2>&1)",
+      "Bash(.venv/Scripts/python -m py_compile main.py)",
+      "Bash(.venv/Scripts/python -m py_compile api.py)",
+      "Bash(.venv/Scripts/pip show:*)",
+      "Bash(.venv/Scripts/python -c \"import pymupdf; print\\(pymupdf.__version__\\)\" 2>&1)",
+      "Bash(.venv/Scripts/python -c \"import fitz; print\\('fitz version:', fitz.__doc__\\)\" 2>&1)",
+      "Bash(.venv/Scripts/python -c \"from main import TranslationJob, create_session; print\\('main.py OK'\\)\" 2>&1)",
+      "Bash(.venv/Scripts/python -c \"from api import app; print\\('api.py OK'\\)\" 2>&1)",
+      "Bash(taskkill //F //IM python.exe)",
+      "Bash(python -c \"import main; print\\(''''main.py imports OK''''\\)\")",
+      "Bash(python -c \"import api; print\\(''''api.py imports OK''''\\)\")",
+      "Bash(python:*)"
+    ]
+  }
+}

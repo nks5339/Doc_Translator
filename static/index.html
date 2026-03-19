@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirror-Image Document Translator | English → Hindi</title>
+    <meta name="description" content="High-fidelity document translation platform. Convert English documents (PDF, Word, Excel) to Hindi while preserving original layout and formatting.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================================
+           DESIGN SYSTEM — LIGHT THEME
+           ============================================================ */
+        :root {
+            --bg-primary: #f0f4f8;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-glass: rgba(255, 255, 255, 0.6);
+            --bg-glass-hover: rgba(255, 255, 255, 0.9);
+            --border-subtle: rgba(0, 0, 0, 0.07);
+            --border-accent: rgba(79, 70, 229, 0.3);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent-primary: #4f46e5;
+            --accent-secondary: #7c3aed;
+            --accent-tertiary: #6366f1;
+            --accent-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #a78bfa 100%);
+            --accent-gradient-soft: linear-gradient(135deg, rgba(79,70,229,0.08) 0%, rgba(124,58,237,0.08) 100%);
+            --success: #059669;
+            --success-light: #d1fae5;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --error: #dc2626;
+            --error-light: #fee2e2;
+            --info-light: #e0e7ff;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.08);
+            --shadow-glow: 0 0 30px rgba(79, 70, 229, 0.12);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background blobs */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse 800px 600px at 15% 10%, rgba(79, 70, 229, 0.06), transparent),
+                radial-gradient(ellipse 600px 500px at 85% 80%, rgba(124, 58, 237, 0.05), transparent),
+                radial-gradient(ellipse 500px 400px at 50% 40%, rgba(167, 139, 250, 0.04), transparent);
+            pointer-events: none;
+            z-index: 0;
+            animation: bgFloat 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgFloat {
+            0% { opacity: 0.6; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* ============================================================
+           ANIMATIONS
+           ============================================================ */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.85); }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes progressGlow {
+            0%, 100% { box-shadow: 0 0 8px rgba(79, 70, 229, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(79, 70, 229, 0.5); }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease-out both;
+        }
+        .animate-in-delay-1 { animation-delay: 0.1s; }
+        .animate-in-delay-2 { animation-delay: 0.2s; }
+        .animate-in-delay-3 { animation-delay: 0.3s; }
+
+        /* ============================================================
+           LAYOUT
+           ============================================================ */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        .header {
+            text-align: center;
+            padding: 40px 0 24px;
+            position: relative;
+            animation: fadeInUp 0.7s ease-out;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 18px;
+            background: var(--accent-gradient-soft);
+            border: 1px solid rgba(79, 70, 229, 0.15);
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-primary);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .header-badge .dot {
+            width: 7px; height: 7px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .header h1 {
+            font-size: 40px;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 400;
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* ============================================================
+           UPLOAD ZONE
+           ============================================================ */
+        .upload-section {
+            display: flex;
+            justify-content: center;
+            padding: 20px 0 40px;
+            animation: fadeInUp 0.7s ease-out 0.15s both;
+        }
+
+        .upload-zone {
+            width: 100%;
+            max-width: 600px;
+            padding: 52px 36px;
+            border: 2px dashed rgba(79, 70, 229, 0.25);
+            border-radius: var(--radius-xl);
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity var(--transition-smooth);
+            z-index: 0;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--accent-primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+        }
+
+        .upload-zone:hover::before, .upload-zone.dragover::before {
+            opacity: 0.03;
+        }
+
+        .upload-zone > * { position: relative; z-index: 1; }
+
+        .upload-icon {
+            width: 72px; height: 72px;
+            margin: 0 auto 20px;
+            background: var(--accent-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.25);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .upload-zone:hover .upload-icon {
+            animation: none;
+            transform: scale(1.1) rotate(-3deg);
+            transition: transform var(--transition-spring);
+        }
+
+        .upload-zone h3 {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+
+        .upload-zone p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .file-types {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .file-type-badge {
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: transform var(--transition-fast);
+        }
+
+        .file-type-badge:hover { transform: scale(1.08); }
+
+        .file-type-badge.pdf { background: rgba(220, 38, 38, 0.08); color: #dc2626; }
+        .file-type-badge.docx { background: rgba(37, 99, 235, 0.08); color: #2563eb; }
+        .file-type-badge.xlsx { background: rgba(22, 163, 74, 0.08); color: #16a34a; }
+
+        #fileInput { display: none; }
+
+        /* ============================================================
+           STATUS SECTION
+           ============================================================ */
+        .status-section {
+            display: none;
+            max-width: 700px;
+            margin: 0 auto 32px;
+            width: 100%;
+        }
+
+        .status-section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .status-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-md);
+            transition: box-shadow var(--transition-smooth);
+        }
+
+        .status-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .status-file-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .status-file-icon {
+            width: 44px; height: 44px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: transform var(--transition-fast);
+        }
+
+        .status-file-icon:hover { transform: scale(1.1); }
+
+        .status-file-icon.pdf { background: rgba(220, 38, 38, 0.08); }
+        .status-file-icon.docx { background: rgba(37, 99, 235, 0.08); }
+        .status-file-icon.xlsx { background: rgba(22, 163, 74, 0.08); }
+
+        .status-filename {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .status-filetype {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .elapsed-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: all var(--transition-fast);
+        }
+
+        .status-badge.uploading { background: var(--warning-light); color: var(--warning); }
+        .status-badge.parsing { background: var(--info-light); color: var(--accent-primary); }
+        .status-badge.translating { background: rgba(124, 58, 237, 0.1); color: #7c3aed; }
+        .status-badge.reconstructing { background: rgba(37, 99, 235, 0.08); color: #2563eb; }
+        .status-badge.done { background: var(--success-light); color: var(--success); }
+        .status-badge.error { background: var(--error-light); color: var(--error); }
+
+        /* ---- Step Indicator ---- */
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding: 0 8px;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-circle {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            border: 2px solid var(--border-subtle);
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            transition: all var(--transition-smooth);
+        }
+
+        .step.active .step-circle {
+            border-color: var(--accent-primary);
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        .step.completed .step-circle {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color var(--transition-fast);
+        }
+
+        .step.active .step-label { color: var(--accent-primary); }
+        .step.completed .step-label { color: var(--success); }
+
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: var(--border-subtle);
+            margin: 0 -4px;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-line-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-gradient);
+            transition: width 0.6s ease-out;
+            border-radius: 2px;
+        }
+
+        .step-line.completed .step-line-fill { width: 100%; }
+        .step-line.active .step-line-fill {
+            width: 50%;
+            animation: progressGlow 2s ease-in-out infinite;
+        }
+
+        /* ---- Progress Bar ---- */
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.04);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-gradient);
+            border-radius: 100px;
+            transition: width var(--transition-smooth);
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 1.5s ease-in-out infinite;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .progress-text span:last-child {
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        /* ============================================================
+           PREVIEW SECTION
+           ============================================================ */
+        .preview-section {
+            display: none;
+            flex: 1;
+        }
+
+        .preview-section.active {
+            display: flex;
+            flex-direction: column;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .preview-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .preview-tab {
+            padding: 9px 22px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: all var(--transition-fast);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .preview-tab.active {
+            background: var(--accent-primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .preview-tab:hover:not(.active) {
+            color: var(--text-primary);
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* ---- Buttons ---- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 16px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(79, 70, 229, 0.35);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-glass-hover);
+            border-color: var(--border-accent);
+        }
+
+        .btn-danger {
+            background: var(--error-light);
+            color: var(--error);
+            border: 1px solid rgba(220, 38, 38, 0.15);
+        }
+
+        .btn-danger:hover {
+            background: rgba(220, 38, 38, 0.12);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ---- Download Dropdown ---- */
+        .download-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .download-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 8px;
+            min-width: 200px;
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+            animation: scaleIn var(--transition-fast);
+        }
+
+        .download-menu.active { display: block; }
+
+        .download-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            color: var(--text-primary);
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+            transition: all var(--transition-fast);
+        }
+
+        .download-option:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .download-option .ext {
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+
+        .download-option .ext.pdf { background: rgba(220, 38, 38, 0.08); color: #dc2626; }
+        .download-option .ext.docx { background: rgba(37, 99, 235, 0.08); color: #2563eb; }
+        .download-option .ext.xlsx { background: rgba(22, 163, 74, 0.08); color: #16a34a; }
+
+        /* ---- Preview Panels ---- */
+        .preview-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .preview-panels.single {
+            grid-template-columns: 1fr;
+        }
+
+        .preview-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+            min-height: 500px;
+            transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+        }
+
+        .preview-panel:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(0, 0, 0, 0.01);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .panel-title .lang-badge {
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .lang-badge.en { background: rgba(37, 99, 235, 0.08); color: #2563eb; }
+        .lang-badge.hi { background: rgba(234, 88, 12, 0.08); color: #ea580c; }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .panel-body img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-md);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .panel-body .placeholder {
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .panel-body .placeholder .icon {
+            font-size: 52px;
+            margin-bottom: 14px;
+            opacity: 0.4;
+        }
+
+        .panel-body .placeholder p {
+            font-size: 14px;
+        }
+
+        /* ---- Sync Scroll Toggle ---- */
+        .sync-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sync-toggle input[type="checkbox"] {
+            accent-color: var(--accent-primary);
+            width: 16px; height: 16px;
+            cursor: pointer;
+        }
+
+        /* ---- Page Navigation ---- */
+        .page-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-nav button {
+            width: 30px; height: 30px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .page-nav button:hover:not(:disabled) {
+            background: rgba(0, 0, 0, 0.03);
+            color: var(--text-primary);
+            border-color: var(--border-accent);
+        }
+
+        .page-nav button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-nav span {
+            font-size: 12px;
+            color: var(--text-muted);
+            min-width: 50px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* ============================================================
+           SEGMENTS TABLE VIEW
+           ============================================================ */
+        .segments-view {
+            display: none;
+        }
+
+        .segments-view.active { display: block; animation: fadeIn 0.3s ease-out; }
+
+        .segments-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .segments-table thead th {
+            padding: 13px 18px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.02);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .segments-table tbody td {
+            padding: 11px 18px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+            vertical-align: top;
+        }
+
+        .segments-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .segments-table tbody tr {
+            transition: background var(--transition-fast);
+        }
+
+        .segments-table tbody tr:hover {
+            background: rgba(79, 70, 229, 0.02);
+        }
+
+        .segments-table .idx-cell {
+            width: 50px;
+            color: var(--text-muted);
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .segments-table .type-cell {
+            width: 90px;
+        }
+
+        .type-tag {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .type-tag.run { background: rgba(37, 99, 235, 0.08); color: #2563eb; }
+        .type-tag.cell { background: rgba(22, 163, 74, 0.08); color: #16a34a; }
+        .type-tag.pdf_span { background: rgba(220, 38, 38, 0.08); color: #dc2626; }
+        .type-tag.pdf_ocr { background: rgba(234, 88, 12, 0.08); color: #ea580c; }
+
+        /* ============================================================
+           TOAST NOTIFICATIONS
+           ============================================================ */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 22px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-lg);
+            animation: slideInRight 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 380px;
+        }
+
+        .toast.success {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(5, 150, 105, 0.2);
+            color: var(--success);
+        }
+        .toast.error {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            color: var(--error);
+        }
+        .toast.info {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            color: var(--accent-primary);
+        }
+
+        /* ============================================================
+           SPINNER
+           ============================================================ */
+        .spinner {
+            width: 18px; height: 18px;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 1024px) {
+            .preview-panels {
+                gap: 14px;
+            }
+            .status-card {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .preview-panels {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 30px;
+            }
+            .step-label {
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 12px;
+            }
+            .upload-zone {
+                padding: 36px 20px;
+            }
+            .header h1 {
+                font-size: 26px;
+            }
+            .step-indicator {
+                padding: 0;
+            }
+            .step-circle {
+                width: 30px; height: 30px;
+                font-size: 12px;
+            }
+        }
+
+        /* ============================================================
+           SCROLLBAR
+           ============================================================ */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 100px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.18); }
+
+        /* ============================================================
+           SUCCESS ANIMATION
+           ============================================================ */
+        .success-checkmark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: var(--success-light);
+            animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .success-checkmark svg {
+            width: 22px; height: 22px;
+            stroke: var(--success);
+            stroke-width: 3;
+            fill: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-badge">
+                <span class="dot"></span>
+                AI-Powered Translation Engine
+            </div>
+            <h1>Mirror-Image Translator</h1>
+            <p>Convert English documents to Hindi with pixel-perfect format preservation</p>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="upload-section" id="uploadSection">
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </div>
+                <h3>Drop your document here</h3>
+                <p>or click to browse files</p>
+                <div class="file-types">
+                    <span class="file-type-badge pdf">PDF</span>
+                    <span class="file-type-badge docx">DOCX</span>
+                    <span class="file-type-badge xlsx">XLSX</span>
+                </div>
+                <input type="file" id="fileInput" accept=".pdf,.docx,.xlsx">
+            </div>
+        </section>
+
+        <!-- Status Section -->
+        <section class="status-section" id="statusSection">
+            <div class="status-card">
+                <div class="status-header">
+                    <div class="status-file-info">
+                        <div class="status-file-icon" id="statusFileIcon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div>
+                            <div class="status-filename" id="statusFilename">document.pdf</div>
+                            <div class="status-filetype" id="statusFiletype">PDF</div>
+                        </div>
+                    </div>
+                    <div class="status-meta">
+                        <span class="elapsed-time" id="elapsedTime"></span>
+                        <span class="status-badge" id="statusBadge">Uploading</span>
+                    </div>
+                </div>
+
+                <!-- Step Indicator -->
+                <div class="step-indicator" id="stepIndicator">
+                    <div class="step" data-step="upload" id="stepUpload">
+                        <div class="step-circle">1</div>
+                        <span class="step-label">Upload</span>
+                    </div>
+                    <div class="step-line" id="line1"><div class="step-line-fill"></div></div>
+                    <div class="step" data-step="parse" id="stepParse">
+                        <div class="step-circle">2</div>
+                        <span class="step-label">Parse</span>
+                    </div>
+                    <div class="step-line" id="line2"><div class="step-line-fill"></div></div>
+                    <div class="step" data-step="translate" id="stepTranslate">
+                        <div class="step-circle">3</div>
+                        <span class="step-label">Translate</span>
+                    </div>
+                    <div class="step-line" id="line3"><div class="step-line-fill"></div></div>
+                    <div class="step" data-step="reconstruct" id="stepReconstruct">
+                        <div class="step-circle">4</div>
+                        <span class="step-label">Rebuild</span>
+                    </div>
+                    <div class="step-line" id="line4"><div class="step-line-fill"></div></div>
+                    <div class="step" data-step="done" id="stepDone">
+                        <div class="step-circle">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                        <span class="step-label">Done</span>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progressLabel">Uploading document...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preview Section -->
+        <section class="preview-section" id="previewSection">
+            <div class="preview-header">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <div class="preview-tabs">
+                        <button class="preview-tab active" data-view="side-by-side" onclick="switchView('side-by-side')">Side by Side</button>
+                        <button class="preview-tab" data-view="segments" onclick="switchView('segments')">Segments</button>
+                    </div>
+                    <label class="sync-toggle" id="syncToggleLabel">
+                        <input type="checkbox" id="syncScrollToggle" checked onchange="toggleSyncScroll()">
+                        Sync scroll
+                    </label>
+                </div>
+                <div class="preview-actions">
+                    <div class="download-dropdown">
+                        <button class="btn btn-primary" id="downloadBtn" onclick="toggleDownloadMenu()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download
+                        </button>
+                        <div class="download-menu" id="downloadMenu">
+                            <button class="download-option" onclick="downloadFile('.docx')">
+                                <span class="ext docx">DOCX</span>
+                                Word Document
+                            </button>
+                            <button class="download-option" onclick="downloadFile('.pdf')">
+                                <span class="ext pdf">PDF</span>
+                                PDF Document
+                            </button>
+                            <button class="download-option" onclick="downloadFile('.xlsx')">
+                                <span class="ext xlsx">XLSX</span>
+                                Excel Spreadsheet
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="resetApp()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        New File
+                    </button>
+                </div>
+            </div>
+
+            <!-- Side-by-Side View -->
+            <div class="preview-panels" id="sideBySideView">
+                <div class="preview-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="lang-badge en">EN</span>
+                            Original Document
+                        </div>
+                        <div class="page-nav">
+                            <button onclick="changePage('original', -1)" aria-label="Previous page">&#8249;</button>
+                            <span id="originalPageInfo">1 / 1</span>
+                            <button onclick="changePage('original', 1)" aria-label="Next page">&#8250;</button>
+                        </div>
+                    </div>
+                    <div class="panel-body" id="originalPanel">
+                        <div class="placeholder">
+                            <div class="icon">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            </div>
+                            <p>Original preview will appear here</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="preview-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="lang-badge hi">HI</span>
+                            Translated Document
+                        </div>
+                        <div class="page-nav">
+                            <button onclick="changePage('translated', -1)" aria-label="Previous page">&#8249;</button>
+                            <span id="translatedPageInfo">1 / 1</span>
+                            <button onclick="changePage('translated', 1)" aria-label="Next page">&#8250;</button>
+                        </div>
+                    </div>
+                    <div class="panel-body" id="translatedPanel">
+                        <div class="placeholder">
+                            <div class="icon">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                            </div>
+                            <p>Hindi translation will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Segments Table View -->
+            <div class="segments-view" id="segmentsView">
+                <table class="segments-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Type</th>
+                            <th>Original (English)</th>
+                            <th>Translated (Hindi)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="segmentsBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ============================================================
+        // State
+        // ============================================================
+        let state = {
+            sessionId: null,
+            filename: null,
+            fileType: null,
+            status: null,
+            pollTimer: null,
+            pollFailures: 0,
+            originalPages: [],
+            translatedPages: [],
+            originalPage: 0,
+            translatedPage: 0,
+            startTime: null,
+            elapsedTimer: null,
+            syncScroll: true,
+        };
+
+        // ============================================================
+        // DOM refs
+        // ============================================================
+        const uploadSection = document.getElementById('uploadSection');
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const statusSection = document.getElementById('statusSection');
+        const previewSection = document.getElementById('previewSection');
+        const progressBar = document.getElementById('progressBar');
+        const progressLabel = document.getElementById('progressLabel');
+        const progressPercent = document.getElementById('progressPercent');
+        const statusBadge = document.getElementById('statusBadge');
+        const statusFilename = document.getElementById('statusFilename');
+        const statusFiletype = document.getElementById('statusFiletype');
+        const statusFileIcon = document.getElementById('statusFileIcon');
+        const elapsedTimeEl = document.getElementById('elapsedTime');
+
+        // ============================================================
+        // Upload handlers
+        // ============================================================
+        uploadZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+
+        async function handleFile(file) {
+            const ext = '.' + file.name.split('.').pop().toLowerCase();
+            if (!['.pdf', '.docx', '.xlsx'].includes(ext)) {
+                showToast('Unsupported file type. Please upload PDF, DOCX, or XLSX.', 'error');
+                return;
+            }
+
+            state.filename = file.name;
+            state.fileType = ext;
+            state.startTime = Date.now();
+
+            // Show status section
+            uploadSection.style.display = 'none';
+            statusSection.classList.add('active');
+            updateStatusUI('uploading', 0, 'Uploading document...');
+            updateStepIndicator('upload');
+            statusFilename.textContent = file.name;
+            statusFiletype.textContent = ext.replace('.', '').toUpperCase();
+
+            const extClass = ext.replace('.', '');
+            statusFileIcon.className = 'status-file-icon ' + extClass;
+
+            // Start elapsed timer
+            startElapsedTimer();
+
+            // Upload
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const resp = await fetch('/upload', { method: 'POST', body: formData });
+                if (!resp.ok) {
+                    const err = await resp.json();
+                    throw new Error(err.detail || 'Upload failed');
+                }
+                const data = await resp.json();
+                state.sessionId = data.session_id;
+                showToast('Translating document...', 'info');
+                updateStepIndicator('upload-done');
+                updateStatusUI('parsing', 10, 'Starting translation pipeline...');
+                updateStepIndicator('parse');
+
+                // Translation auto-starts on upload — just poll for progress
+                startPolling();
+            } catch (err) {
+                updateStatusUI('error', 0, 'Upload failed: ' + err.message);
+                showToast('Upload failed: ' + err.message, 'error');
+                stopElapsedTimer();
+            }
+        }
+
+        async function retryTranslation() {
+            if (!state.sessionId) return;
+            updateStatusUI('parsing', 10, 'Retrying translation...');
+            updateStepIndicator('parse');
+            state.startTime = Date.now();
+            startElapsedTimer();
+
+            try {
+                const resp = await fetch(`/translate/${state.sessionId}`, { method: 'POST' });
+                if (!resp.ok) throw new Error('Failed to start translation');
+                startPolling();
+            } catch (err) {
+                updateStatusUI('error', 0, 'Retry failed: ' + err.message);
+                showToast('Retry failed: ' + err.message, 'error');
+                stopElapsedTimer();
+            }
+        }
+
+        // ============================================================
+        // Elapsed Timer
+        // ============================================================
+        function startElapsedTimer() {
+            stopElapsedTimer();
+            state.elapsedTimer = setInterval(() => {
+                if (!state.startTime) return;
+                const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+                const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const s = (elapsed % 60).toString().padStart(2, '0');
+                elapsedTimeEl.textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function stopElapsedTimer() {
+            if (state.elapsedTimer) {
+                clearInterval(state.elapsedTimer);
+                state.elapsedTimer = null;
+            }
+        }
+
+        // ============================================================
+        // Polling
+        // ============================================================
+        function startPolling() {
+            if (state.pollTimer) clearInterval(state.pollTimer);
+            state.pollFailures = 0;
+            state.pollTimer = setInterval(pollStatus, 1000);
+        }
+
+        async function pollStatus() {
+            if (!state.sessionId) return;
+
+            try {
+                const resp = await fetch(`/status/${state.sessionId}`);
+                if (!resp.ok) throw new Error('Status check failed');
+                const data = await resp.json();
+                state.pollFailures = 0;
+
+                const progress = Math.round((data.progress || 0) * 100);
+                const statusLabels = {
+                    'uploaded': 'Preparing...',
+                    'parsing': 'Extracting document structure...',
+                    'translating': 'Translating to Hindi via Bhashini + LLM...',
+                    'reconstructing': 'Rebuilding document layout...',
+                    'done': 'Translation complete!',
+                    'error': 'Error: ' + (data.error || 'Unknown error'),
+                };
+
+                updateStatusUI(data.status, progress, statusLabels[data.status] || data.status);
+
+                // Update step indicator based on status
+                const stepMap = {
+                    'parsing': 'parse',
+                    'translating': 'translate',
+                    'reconstructing': 'reconstruct',
+                    'done': 'done',
+                };
+                if (stepMap[data.status]) {
+                    updateStepIndicator(stepMap[data.status]);
+                }
+
+                if (data.status === 'done') {
+                    clearInterval(state.pollTimer);
+                    stopElapsedTimer();
+                    showToast('Translation complete! Document is ready.', 'success');
+                    await loadPreviews();
+                    showPreviewSection();
+                } else if (data.status === 'error') {
+                    clearInterval(state.pollTimer);
+                    stopElapsedTimer();
+                    showToast('Translation failed: ' + data.error, 'error');
+                }
+            } catch (err) {
+                state.pollFailures++;
+                console.error('Poll error:', err);
+                if (state.pollFailures >= 5) {
+                    clearInterval(state.pollTimer);
+                    stopElapsedTimer();
+                    showToast('Lost connection to server. Please try again.', 'error');
+                    updateStatusUI('error', 0, 'Connection lost');
+                }
+            }
+        }
+
+        // ============================================================
+        // Step Indicator
+        // ============================================================
+        function updateStepIndicator(currentStep) {
+            const steps = ['upload', 'parse', 'translate', 'reconstruct', 'done'];
+            const stepMap = {
+                'upload': 0, 'upload-done': 0,
+                'parse': 1, 'translate': 2, 'reconstruct': 3, 'done': 4,
+            };
+
+            const currentIdx = stepMap[currentStep] ?? 0;
+            const isCompleted = currentStep === 'upload-done';
+
+            const stepEls = [
+                document.getElementById('stepUpload'),
+                document.getElementById('stepParse'),
+                document.getElementById('stepTranslate'),
+                document.getElementById('stepReconstruct'),
+                document.getElementById('stepDone'),
+            ];
+
+            const lineEls = [
+                document.getElementById('line1'),
+                document.getElementById('line2'),
+                document.getElementById('line3'),
+                document.getElementById('line4'),
+            ];
+
+            stepEls.forEach((el, i) => {
+                el.classList.remove('active', 'completed');
+                if (i < currentIdx || (i === 0 && isCompleted)) {
+                    el.classList.add('completed');
+                } else if (i === currentIdx) {
+                    el.classList.add(currentStep === 'done' ? 'completed' : 'active');
+                }
+            });
+
+            lineEls.forEach((el, i) => {
+                el.classList.remove('active', 'completed');
+                if (i < currentIdx) {
+                    el.classList.add('completed');
+                } else if (i === currentIdx && currentStep !== 'done') {
+                    el.classList.add('active');
+                } else if (i < currentIdx || currentStep === 'done') {
+                    el.classList.add('completed');
+                }
+            });
+        }
+
+        // ============================================================
+        // Status UI
+        // ============================================================
+        function updateStatusUI(status, progress, label) {
+            state.status = status;
+            progressBar.style.width = progress + '%';
+            progressLabel.textContent = label;
+            progressPercent.textContent = progress + '%';
+
+            statusBadge.className = 'status-badge ' + status;
+            const badgeLabels = {
+                'uploading': 'Uploading',
+                'parsing': 'Parsing',
+                'translating': 'Translating',
+                'reconstructing': 'Rebuilding',
+                'done': 'Complete',
+                'error': 'Error',
+            };
+            statusBadge.textContent = badgeLabels[status] || status;
+        }
+
+        // ============================================================
+        // Previews
+        // ============================================================
+        async function loadPreviews() {
+            try {
+                const origResp = await fetch(`/preview-all/${state.sessionId}/original`);
+                if (origResp.ok) {
+                    const origData = await origResp.json();
+                    state.originalPages = origData.images || [];
+                    state.originalPage = 0;
+                    renderPage('original');
+                }
+            } catch (err) {
+                console.error('Original preview failed:', err);
+            }
+
+            try {
+                const transResp = await fetch(`/preview-all/${state.sessionId}/translated`);
+                if (transResp.ok) {
+                    const transData = await transResp.json();
+                    state.translatedPages = transData.images || [];
+                    state.translatedPage = 0;
+                    renderPage('translated');
+                }
+            } catch (err) {
+                console.error('Translated preview failed:', err);
+            }
+
+            // Setup sync scroll after previews load
+            setupSyncScroll();
+        }
+
+        function renderPage(type) {
+            const pages = type === 'original' ? state.originalPages : state.translatedPages;
+            const pageIdx = type === 'original' ? state.originalPage : state.translatedPage;
+            const panel = document.getElementById(type + 'Panel');
+            const pageInfo = document.getElementById(type + 'PageInfo');
+
+            if (pages.length === 0) {
+                panel.innerHTML = `<div class="placeholder"><div class="icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><p>No preview available</p></div>`;
+                pageInfo.textContent = '0 / 0';
+                return;
+            }
+
+            panel.innerHTML = `<img src="data:image/png;base64,${pages[pageIdx]}" alt="${type} page ${pageIdx + 1}">`;
+            pageInfo.textContent = `${pageIdx + 1} / ${pages.length}`;
+        }
+
+        function changePage(type, delta) {
+            const pages = type === 'original' ? state.originalPages : state.translatedPages;
+            if (type === 'original') {
+                state.originalPage = Math.max(0, Math.min(pages.length - 1, state.originalPage + delta));
+                if (state.syncScroll) {
+                    state.translatedPage = state.originalPage;
+                    renderPage('translated');
+                }
+            } else {
+                state.translatedPage = Math.max(0, Math.min(pages.length - 1, state.translatedPage + delta));
+                if (state.syncScroll) {
+                    state.originalPage = state.translatedPage;
+                    renderPage('original');
+                }
+            }
+            renderPage(type);
+        }
+
+        // ============================================================
+        // Sync Scroll
+        // ============================================================
+        function toggleSyncScroll() {
+            state.syncScroll = document.getElementById('syncScrollToggle').checked;
+        }
+
+        function setupSyncScroll() {
+            const origPanel = document.getElementById('originalPanel');
+            const transPanel = document.getElementById('translatedPanel');
+            let syncing = false;
+
+            origPanel.addEventListener('scroll', () => {
+                if (!state.syncScroll || syncing) return;
+                syncing = true;
+                const ratio = origPanel.scrollTop / (origPanel.scrollHeight - origPanel.clientHeight || 1);
+                transPanel.scrollTop = ratio * (transPanel.scrollHeight - transPanel.clientHeight);
+                syncing = false;
+            });
+
+            transPanel.addEventListener('scroll', () => {
+                if (!state.syncScroll || syncing) return;
+                syncing = true;
+                const ratio = transPanel.scrollTop / (transPanel.scrollHeight - transPanel.clientHeight || 1);
+                origPanel.scrollTop = ratio * (origPanel.scrollHeight - origPanel.clientHeight);
+                syncing = false;
+            });
+        }
+
+        function showPreviewSection() {
+            statusSection.classList.remove('active');
+            previewSection.classList.add('active');
+            loadSegments();
+        }
+
+        // ============================================================
+        // Segments View
+        // ============================================================
+        async function loadSegments() {
+            if (!state.sessionId) return;
+            try {
+                const resp = await fetch(`/segments/${state.sessionId}`);
+                if (!resp.ok) return;
+                const data = await resp.json();
+
+                const tbody = document.getElementById('segmentsBody');
+                tbody.innerHTML = '';
+
+                (data.segments || []).forEach((seg, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.style.animation = `fadeIn 0.3s ease-out ${idx * 0.02}s both`;
+                    tr.innerHTML = `
+                        <td class="idx-cell">${seg.index}</td>
+                        <td class="type-cell"><span class="type-tag ${seg.type}">${seg.type}</span></td>
+                        <td>${escapeHtml(seg.original)}</td>
+                        <td>${seg.translated ? escapeHtml(seg.translated) : '<span style="color:var(--text-muted)">—</span>'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error('Load segments failed:', err);
+            }
+        }
+
+        function switchView(view) {
+            document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-view="${view}"]`).classList.add('active');
+
+            document.getElementById('sideBySideView').style.display = view === 'side-by-side' ? 'grid' : 'none';
+            document.getElementById('segmentsView').className = view === 'segments' ? 'segments-view active' : 'segments-view';
+            document.getElementById('syncToggleLabel').style.display = view === 'side-by-side' ? 'flex' : 'none';
+        }
+
+        // ============================================================
+        // Download
+        // ============================================================
+        function toggleDownloadMenu() {
+            const menu = document.getElementById('downloadMenu');
+            menu.classList.toggle('active');
+        }
+
+        document.addEventListener('click', (e) => {
+            const dropdown = document.querySelector('.download-dropdown');
+            if (dropdown && !dropdown.contains(e.target)) {
+                document.getElementById('downloadMenu').classList.remove('active');
+            }
+        });
+
+        function downloadFile(format) {
+            if (!state.sessionId) return;
+            document.getElementById('downloadMenu').classList.remove('active');
+
+            const url = `/download/${state.sessionId}?format=${encodeURIComponent(format)}`;
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast(`Downloading ${format.replace('.','').toUpperCase()} file...`, 'info');
+        }
+
+        // ============================================================
+        // Reset
+        // ============================================================
+        async function resetApp() {
+            if (state.sessionId) {
+                try {
+                    await fetch(`/session/${state.sessionId}`, { method: 'DELETE' });
+                } catch (err) {
+                    console.error('Cleanup failed:', err);
+                }
+            }
+            if (state.pollTimer) clearInterval(state.pollTimer);
+            stopElapsedTimer();
+
+            state = {
+                sessionId: null,
+                filename: null,
+                fileType: null,
+                status: null,
+                pollTimer: null,
+                pollFailures: 0,
+                originalPages: [],
+                translatedPages: [],
+                originalPage: 0,
+                translatedPage: 0,
+                startTime: null,
+                elapsedTimer: null,
+                syncScroll: true,
+            };
+
+            uploadSection.style.display = 'flex';
+            statusSection.classList.remove('active');
+            previewSection.classList.remove('active');
+            fileInput.value = '';
+            progressBar.style.width = '0%';
+            elapsedTimeEl.textContent = '';
+
+            // Reset step indicator
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active', 'completed'));
+            document.querySelectorAll('.step-line').forEach(l => l.classList.remove('active', 'completed'));
+        }
+
+        // ============================================================
+        // Utilities
+        // ============================================================
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = {
+                success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>',
+                error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+                info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+            };
+            toast.innerHTML = `${icons[type] || icons.info} <span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(40px)';
+                toast.style.transition = 'all 300ms ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                resetApp();
+            } else if (e.key === 'ArrowLeft') {
+                if (state.originalPages.length) changePage('original', -1);
+            } else if (e.key === 'ArrowRight') {
+                if (state.originalPages.length) changePage('original', 1);
+            }
+        });
+
+        // Cleanup on page unload (fixed: use POST for sendBeacon)
+        window.addEventListener('beforeunload', () => {
+            if (state.sessionId) {
+                navigator.sendBeacon(`/session/${state.sessionId}/cleanup`);
+            }
+        });
+    </script>
+</body>
+</html>
